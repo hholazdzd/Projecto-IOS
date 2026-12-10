@@ -1,0 +1,35 @@
+workflows:
+  ios-unsigned-ipa:
+    name: SidePro iOS 
+    max_build_duration: 60
+    environment:
+      vars:
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_SCHEME: "App"
+        BUNDLE_ID: "app.sidepro.client"
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Sync Capacitor iOS if present
+        script: |
+          if [ -f package.json ]; then
+            npm ci || npm install
+            npx cap sync ios
+          fi
+      - name: Archive and package unsigned IPA
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          xcodebuild \
+            -workspace "$XCODE_WORKSPACE" \
+            -scheme "$XCODE_SCHEME" \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE="" \
+            archive -archivePath build/ios/SidePro.xcarchive
+          cp -R build/ios/SidePro.xcarchive/Products/Applications/*.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r SidePro-unsigned.ipa Payload
+    artifacts:
+      - build/ios/ipa/*.ipa
