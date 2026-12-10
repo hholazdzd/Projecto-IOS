@@ -33,4 +33,4 @@ workflows:
           cp -R build/ios/SidePro.xcarchive/Products/Applications/*.app build/ios/ipa/Payload/
           (cd build/ios/ipa && zip -r SidePro-unsigned.ipa Payload)
     artifacts:
-      - build/ios/ipa/*.ipa
+      - build/ios/ipa/*.ipaipa
